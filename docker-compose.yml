@@ -1,0 +1,34 @@
+version: "3.9"
+
+services:
+  docintel:
+    build: .
+    container_name: docintel-api
+    ports:
+      - "8000:8000"
+    environment:
+      - DOCINTEL_OCR_ENGINE=tesseract
+      - DOCINTEL_TESSERACT_PATH=/usr/bin/tesseract
+      - DOCINTEL_SPACY_MODEL=en_core_web_lg
+      - DOCINTEL_CONFIDENCE_THRESHOLD=0.75
+      - DOCINTEL_STORAGE_PATH=/app/data/documents
+      - DOCINTEL_REDIS_URL=redis://redis:6379/0
+      - DOCINTEL_LOG_LEVEL=INFO
+    volumes:
+      - docintel-data:/app/data
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: docintel-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+
+volumes:
+  docintel-data:
+  redis-data:
